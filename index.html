@@ -43,6 +43,10 @@
 <footer id="footer"><div class="wrap"><div class="footgrid"><div><a class="brand" href="#home"><span class="mark">H</span><span>HIMALUX<small>A U T O</small></span></a><p style="max-width:330px">Your car, our responsibility. A Kathmandu-focused automotive buying, selling and care experience.</p></div><div><b>Explore</b><a href="#inventory">Browse cars</a><a href="./sell.html">Sell your car</a><a href="#services">Our services</a></div><div><b>Contact</b><a href="#contact">Kathmandu, Nepal</a><a href="mailto:manmohank995@gmail.com">manmohank995@gmail.com</a><a href="./sell.html">Submit car enquiry</a></div></div><div class="copy"><span>© <span id="year"></span> HIMALUX AUTO. All rights reserved.</span><a href="#admin" id="adminLink">Owner dashboard preview</a><span>Website prototype • Sample details must be replaced</span></div></div></footer>
 <div class="toast" id="toast"></div>
 <script>
+!function(){var e=window.va=window.va||function(){(e.q=e.q||[]).push(arguments)};e.l=+new Date}(),window.va('beforeSend',function(e){var t=e.url;if(t){var n=new URL(t);n.hostname="vitals.vercel-analytics.com"===n.hostname?"vitals.vercel-insights.com":n.hostname.replace("vercel-analytics.com","vercel-insights.com"),e.url=n.toString()}}),window.va('page');
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>
 const sample=[{id:1,name:"Hyundai Creta SX",year:2021,fuel:"Petrol",km:32000,price:4850000,img:"https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80",tag:"FEATURED"},{id:2,name:"Toyota Corolla",year:2019,fuel:"Petrol",km:46000,price:3950000,img:"https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=900&q=80",tag:"POPULAR"},{id:3,name:"BYD Atto 3",year:2023,fuel:"Electric",km:18000,price:5850000,img:"https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=900&q=80",tag:"EV"}];
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 let cars=get("hima_cars",sample),leads=get("hima_leads",[]);
