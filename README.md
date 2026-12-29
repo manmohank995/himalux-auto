@@ -30,3 +30,49 @@ Upload **both HTML files together** to the same public folder, normally `public_
 - The dashboard has no authentication and is not secure.
 - Sample listings, prices, photos, and some contact details are placeholders.
 - This is not ready for production customer-data collection. A secure backend, database, private photo storage, owner login, and transactional email service are needed before launch.
+
+## Secure enquiries: Vercel + Supabase
+
+The seller form now calls Vercel Functions in `/api`:
+- `/api/upload-photo` uploads one JPG, PNG or WebP image (maximum 5 MB) to the private `car-photos` bucket.
+- `/api/submit` validates the seller details and writes the enquiry to `public.car_enquiries`.
+- `/api/config` exposes only the Supabase public/publishable key for the authenticated dashboard client. It never returns the server secret.
+
+### Vercel environment variables
+
+In Vercel → Project → Settings → Environment Variables, add these values for Production (and Preview if you use it):
+- `SUPABASE_URL`: your Supabase project URL.
+- `SUPABASE_SECRET_KEY`: your Supabase secret key (or legacy service-role key). Keep this server-only. Never put it in HTML, GitHub, or a `NEXT_PUBLIC_` variable.
+- `SUPABASE_ANON_KEY`: your Supabase anon/public key (or publishable key). This key is designed to be used in the browser; database and storage RLS policies protect the data.
+
+After saving environment variables, redeploy the Vercel project.
+
+### Private photo viewing policy
+
+Run the following SQL once in Supabase SQL Editor. It allows only users listed in `public.admin_users` to create signed read URLs for objects in the private `car-photos` bucket.
+
+```sql
+create policy "Admins can view car photos"
+on storage.objects
+for select
+to authenticated
+using (
+  bucket_id = 'car-photos'
+  and exists (
+    select 1 from public.admin_users
+    where user_id = (select auth.uid())
+  )
+);
+```
+
+### Owner dashboard
+
+Open `/admin.html` and sign in using the administrator account created in Supabase Authentication. The dashboard reads and updates enquiries through Supabase Row Level Security. It creates short-lived private photo links only for authorized administrators.
+
+### Important before launch
+
+- Add the Vercel environment variables above and redeploy.
+- Run the private-photo SQL policy above.
+- Test a real enquiry and confirm it appears in the dashboard.
+- Add email and WhatsApp notifications as a separate step; they are not active yet.
+- The upload endpoint uses a server-side secret and a random object name. Consider adding rate limiting / bot protection before advertising the form widely.
