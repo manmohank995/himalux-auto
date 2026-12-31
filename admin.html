@@ -44,5 +44,5 @@ const body={make:$('carMake').value.trim(),model:$('carModel').value.trim(),year
 const id=$('listingId').value;if(id){const old=listingRows.find(x=>x.id===id);body.photo_paths=[...(old?.photo_paths||[]),...paths];await api('/api/listings?id='+encodeURIComponent(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}else{body.photo_paths=paths;await api('/api/listings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
 clearListing();listingMsg('Car listing saved successfully.');await loadListings();
 }catch(err){listingMsg(err.message,true)}finally{btn.disabled=false}});
-\nstart();
+start();
 </script></body></html>
