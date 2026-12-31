@@ -47,5 +47,5 @@ function changeCarPhoto(id,direction,button){const car=cars.find(c=>String(c.id)
 async function loadPublicListings(){try{const r=await fetch('/api/listings',{cache:'no-store'});const d=await r.json();if(!r.ok)throw new Error(d.error||'');cars=(d.listings||[]).filter(x=>x.status==="published");renderCars()}catch(e){el("cars").innerHTML='<div class="empty">Car listings are temporarily unavailable. Please try again shortly.</div>'}}
 function carEnquiry(id){let c=cars.find(x=>x.id===id);if(c)notify("Please contact HIMALUX AUTO and mention "+c.make+" "+c.model+".")}
 ["q","fuel","budget"].forEach(id=>el(id).addEventListener(id==="q"?"input":"change",renderCars));
-el("menu").onclick=()=>el("links").classList.toggle("open");document.querySelectorAll("#links a").forEach(a=>a.onclick=()=>el("links").classList.remove("open"));el("year").textContent=new Date().getFullYear();renderCars();renderAdmin();loadPublicListings();
+el("menu").onclick=()=>el("links").classList.toggle("open");document.querySelectorAll("#links a").forEach(a=>a.onclick=()=>el("links").classList.remove("open"));el("year").textContent=new Date().getFullYear();renderCars();loadPublicListings();
 </script></body></html>
