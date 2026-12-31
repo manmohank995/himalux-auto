@@ -10,11 +10,13 @@ module.exports = async function handler(req, res) {
     const text = (key, max = 2000) => String(body[key] ?? '').trim().slice(0, max);
     const make = text('make', 100), model = text('model', 100), seller_name = text('name', 150), phone = text('phone', 40);
     const year = Number(body.year);
-    const variant = text('variant', 120), fuel = text('fuel', 40), km = text('km', 80), price = Number(body.price);\n    if (!make || !model || !variant || !seller_name || !phone || !fuel || body.km === undefined || String(body.km).trim() === '' || !Number.isFinite(price) || price <= 0) return res.status(400).json({ error: 'Please complete all required car and contact details.' });\n    if (!Number.isSafeInteger(Number(body.km)) || Number(body.km) < 0) return res.status(400).json({ error: 'Please enter valid kilometres driven.' });
+    const variant = text('variant', 120), fuel = text('fuel', 40), km = text('km', 80), price = Number(body.price);
+    if (!make || !model || !variant || !seller_name || !phone || !fuel || body.km === undefined || String(body.km).trim() === '' || !Number.isFinite(price) || price <= 0) return res.status(400).json({ error: 'Please complete all required car and contact details.' });
+    if (!Number.isSafeInteger(Number(body.km)) || Number(body.km) < 0) return res.status(400).json({ error: 'Please enter valid kilometres driven.' });
     if (!Number.isInteger(year) || year < 1980 || year > new Date().getFullYear()) return res.status(400).json({ error: 'Please select a valid manufacture year.' });
     if (body.consent !== true && body.consent !== 'true' && body.consent !== 'on') return res.status(400).json({ error: 'Please confirm the consent checkbox before submitting.' });
     const photo_paths = Array.isArray(body.photo_paths) ? body.photo_paths : [];
-    if (photo_paths.length > 12 || photo_paths.some(p => typeof p !== 'string' || !/^enquiries\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(p))) return res.status(400).json({ error: 'The photo list is invalid. Please select your photos again.' });
+    if (photo_paths.length > 8 || photo_paths.some(p => typeof p !== 'string' || !/^enquiries\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(p))) return res.status(400).json({ error: 'The photo list is invalid. Please select your photos again.' });
 
     const row = {
       make, model, variant: text('variant', 120), year, fuel: text('fuel', 40), transmission: text('transmission', 60),
@@ -31,6 +33,7 @@ module.exports = async function handler(req, res) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
+      await Promise.all(photo_paths.map(async path => { try { await fetch(supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/car-photos/' + path.split('/').map(encodeURIComponent).join('/'), { method: 'DELETE', headers: { apikey: secret, Authorization: 'Bearer ' + secret } }); } catch (_) {} }));
       console.error('Supabase enquiry insert failed:', response.status, JSON.stringify(result).slice(0, 500));
       return res.status(502).json({ error: 'We could not save your enquiry right now. Please try again shortly.' });
     }
@@ -61,7 +64,7 @@ module.exports = async function handler(req, res) {
           ['Preferred contact time', row.calltime], ['Accident history', row.accident],
           ['Additional notes', row.notes], ['Photo count', row.photo_paths.length]
         ].filter(([, value]) => value !== undefined && value !== null && value !== '');
-        const plain = fields.map(([label, value]) => label + ': ' + value).join('\\n');
+        const plain = fields.map(([label, value]) => label + ': ' + value).join('\n');
         const html = '<h2>New HIMALUX AUTO seller enquiry</h2><table cellpadding="7" cellspacing="0" border="1" style="border-collapse:collapse">' +
           fields.map(([label, value]) => '<tr><th align="left">' + String(label).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) +
           '</th><td>' + String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) + '</td></tr>').join('') +
