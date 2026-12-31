@@ -15,6 +15,9 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ success: true });
     }
     const make = text('make', 100), model = text('model', 100), seller_name = text('name', 150), phone = text('phone', 40);
+    if (text('website', 200)) return res.status(400).json({ error: 'The enquiry could not be accepted.' });
+    const startedAt = Number(body.form_started_at);
+    if (Number.isFinite(startedAt) && startedAt > 0 && Date.now() - startedAt < 2500) return res.status(429).json({ error: 'Please take a moment to review your details before submitting.' });
     const year = Number(body.year);
     const variant = text('variant', 120), fuel = text('fuel', 40), km = text('km', 80), price = Number(body.price);
     if (!make || !model || !variant || !seller_name || !phone || !fuel || body.km === undefined || String(body.km).trim() === '' || !Number.isFinite(price) || price <= 0) return res.status(400).json({ error: 'Please complete all required car and contact details.' });
