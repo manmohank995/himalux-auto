@@ -7,7 +7,7 @@ module.exports = async function handler(req, res) {
   const secret = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!supabaseUrl || !secret) return res.status(503).json({ error: 'Photo uploads are not configured yet. Please contact HIMALUX AUTO.' });
 
-  const mime = String(req.headers['content-type'] || '').split(';')[0].toLowerCase();
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();\n  const now = Date.now(), recent = (uploadAttempts.get(ip) || []).filter(t => now - t < 15 * 60 * 1000);\n  if (recent.length >= 12) return res.status(429).json({ error: 'Too many photo uploads. Please wait a little and try again.' });\n  recent.push(now); uploadAttempts.set(ip, recent);\n  const mime = String(req.headers['content-type'] || '').split(';')[0].toLowerCase();
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
   if (!extensions[mime]) return res.status(415).json({ error: 'Only JPG, PNG and WebP photos are accepted.' });
 
@@ -19,13 +19,13 @@ module.exports = async function handler(req, res) {
       if (size > 5 * 1024 * 1024) return res.status(413).json({ error: 'Each photo must be 5 MB or smaller.' });
       chunks.push(chunk);
     }
-    if (!size) return res.status(400).json({ error: 'The uploaded photo is empty.' });
+    if (!size) return res.status(400).json({ error: 'The uploaded photo is empty.' });\n    const data = Buffer.concat(chunks);\n    const validImage = mime === 'image/jpeg' ? data.length > 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff : mime === 'image/png' ? data.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10])) : data.subarray(0,4).toString() === 'RIFF' && data.subarray(8,12).toString() === 'WEBP';\n    if (!validImage) return res.status(415).json({ error: 'The file content does not match a supported image format.' });
 
     const path = 'enquiries/' + randomUUID() + '.' + extensions[mime];
     const response = await fetch(supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/car-photos/' + path, {
       method: 'POST',
       headers: { apikey: secret, Authorization: 'Bearer ' + secret, 'Content-Type': mime, 'x-upsert': 'false' },
-      body: Buffer.concat(chunks)
+      body: data
     });
     if (!response.ok) {
       const detail = await response.text();
