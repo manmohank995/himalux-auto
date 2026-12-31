@@ -33,6 +33,24 @@
 const form=document.getElementById('sellForm'),$=id=>document.getElementById(id);
 for(let y=new Date().getFullYear();y>=1980;y--){const o=document.createElement('option');o.value=String(y);o.textContent=String(y);$('year').append(o)}
 $('currentYear').textContent=new Date().getFullYear();
-$('photos').addEventListener('change',e=>{const files=[...e.target.files].slice(0,8);$('photoPreview').innerHTML='';files.forEach(file=>{if(!file.type.startsWith('image/'))return;const url=URL.createObjectURL(file),fig=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption');img.src=url;img.alt=file.name;cap.textContent=file.name;fig.append(img,cap);$('photoPreview').append(fig)})});
+let selectedPhotos=[];
+$('photos').addEventListener('change',e=>{
+  const newlySelected=[...e.target.files];
+  for(const file of newlySelected){
+    const duplicate=selectedPhotos.some(existing=>existing.name===file.name&&existing.size===file.size&&existing.lastModified===file.lastModified);
+    if(!duplicate&&selectedPhotos.length<8)selectedPhotos.push(file);
+  }
+  const transfer=new DataTransfer();
+  selectedPhotos.forEach(file=>transfer.items.add(file));
+  $('photos').files=transfer.files;
+  $('photoPreview').innerHTML='';
+  selectedPhotos.forEach(file=>{
+    const url=URL.createObjectURL(file),fig=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption');
+    img.src=url;img.alt=file.name;cap.textContent=file.name;fig.append(img,cap);$('photoPreview').append(fig);
+  });
+  if(newlySelected.length+selectedPhotos.length>8||selectedPhotos.length===8){
+    // Keep the first eight selected photos; the user can still remove all by clearing the picker.
+  }
+});
 form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const button=$('submitBtn'),notice=$('notice');button.disabled=true;button.textContent='Submitting…';notice.className='notice';try{const data=Object.fromEntries(new FormData(form).entries()),files=[...$('photos').files].slice(0,8);if(files.some(f=>!['image/jpeg','image/png','image/webp'].includes(f.type)))throw new Error('Please upload JPG, PNG or WebP photos only.');if(files.some(f=>f.size>5*1024*1024))throw new Error('Each photo must be 5 MB or smaller.');const photo_paths=[];for(let i=0;i<files.length;i++){button.textContent='Uploading photo '+(i+1)+' of '+files.length+'…';const up=await fetch('/api/upload-photo',{method:'POST',headers:{'Content-Type':files[i].type,'X-File-Name':encodeURIComponent(files[i].name)},body:files[i]});const uploaded=await up.json().catch(()=>({}));if(!up.ok)throw new Error(uploaded.error||'A photo could not be uploaded. Please try again.');photo_paths.push(uploaded.path)}button.textContent='Saving your enquiry…';const payload={...data,year:Number(data.year),km:String(data.km),price:String(data.price),consent:true,photo_paths};delete payload.photos;const response=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Your enquiry could not be saved. Please try again.');form.style.display='none';$('successText').textContent='Your enquiry has been saved successfully. Our team will contact you using the phone number you provided.';$('success').classList.add('show');window.scrollTo({top:0,behavior:'smooth'})}catch(err){notice.textContent=err.message||'Something went wrong. Please try again.';notice.className='notice show error';button.disabled=false;button.textContent='Submit enquiry →'}});
 </script></body></html>
