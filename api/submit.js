@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
     const text = (key, max = 2000) => String(body[key] ?? '').trim().slice(0, max);
     const make = text('make', 100), model = text('model', 100), seller_name = text('name', 150), phone = text('phone', 40);
     const year = Number(body.year);
-    if (!make || !model || !seller_name || !phone) return res.status(400).json({ error: 'Please complete the required car and contact details.' });
+    const variant = text('variant', 120), fuel = text('fuel', 40), km = text('km', 80), price = Number(body.price);\n    if (!make || !model || !variant || !seller_name || !phone || !fuel || body.km === undefined || String(body.km).trim() === '' || !Number.isFinite(price) || price <= 0) return res.status(400).json({ error: 'Please complete all required car and contact details.' });\n    if (!Number.isSafeInteger(Number(body.km)) || Number(body.km) < 0) return res.status(400).json({ error: 'Please enter valid kilometres driven.' });
     if (!Number.isInteger(year) || year < 1980 || year > new Date().getFullYear()) return res.status(400).json({ error: 'Please select a valid manufacture year.' });
     if (body.consent !== true && body.consent !== 'true' && body.consent !== 'on') return res.status(400).json({ error: 'Please confirm the consent checkbox before submitting.' });
     const photo_paths = Array.isArray(body.photo_paths) ? body.photo_paths : [];
