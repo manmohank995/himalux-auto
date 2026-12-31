@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
   const now = Date.now(), recent = (uploadAttempts.get(ip) || []).filter(t => now - t < 15 * 60 * 1000);
-  if (recent.length >= 12) return res.status(429).json({ error: 'Too many photo uploads. Please wait a little and try again.' });
+  if (recent.length >= 24) return res.status(429).json({ error: 'Too many photo uploads. Please wait a little and try again.' });
   recent.push(now); uploadAttempts.set(ip, recent);
   const mime = String(req.headers['content-type'] || '').split(';')[0].toLowerCase();
   const extensions = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
