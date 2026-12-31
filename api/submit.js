@@ -8,6 +8,12 @@ module.exports = async function handler(req, res) {
   try {
     const body = req.body && typeof req.body === 'object' ? req.body : JSON.parse(req.body || '{}');
     const text = (key, max = 2000) => String(body[key] ?? '').trim().slice(0, max);
+    if (body.action === 'cleanup') {
+      const paths = Array.isArray(body.photo_paths) ? body.photo_paths : [];
+      if (paths.length > 8 || paths.some(p => typeof p !== 'string' || !/^enquiries\/[0-9a-f-]{36}\.(jpg|png|webp)$/i.test(p))) return res.status(400).json({ error: 'The photo list is invalid.' });
+      await Promise.all(paths.map(async path => { try { await fetch(supabaseUrl.replace(/\/$/, '') + '/storage/v1/object/car-photos/' + path.split('/').map(encodeURIComponent).join('/'), { method: 'DELETE', headers: { apikey: secret, Authorization: 'Bearer ' + secret } }); } catch (_) {} }));
+      return res.status(200).json({ success: true });
+    }
     const make = text('make', 100), model = text('model', 100), seller_name = text('name', 150), phone = text('phone', 40);
     const year = Number(body.year);
     const variant = text('variant', 120), fuel = text('fuel', 40), km = text('km', 80), price = Number(body.price);
