@@ -35,7 +35,50 @@ module.exports = async function handler(req, res) {
       return res.status(502).json({ error: 'We could not save your enquiry right now. Please try again shortly.' });
     }
     const saved = Array.isArray(result) ? result[0] : result;
-    return res.status(201).json({ id: saved && saved.id, reference: saved && saved.id ? 'HIMA-' + String(saved.id).slice(0, 8).toUpperCase() : undefined });
+
+    // Send an owner notification after the enquiry is safely stored.
+    // Email failure must never undo or reject a successfully saved enquiry.
+    let notificationSent = false;
+    if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD && process.env.NOTIFICATION_EMAIL) {
+      try {
+        const nodemailer = require('nodemailer');
+        const transporter = nodemailer.createTransport({
+          host: 'smtp.gmail.com',
+          port: 465,
+          secure: true,
+          auth: {
+            user: process.env.GMAIL_USER,
+            pass: process.env.GMAIL_APP_PASSWORD
+          }
+        });
+        const reference = saved && saved.id ? 'HIMA-' + String(saved.id).slice(0, 8).toUpperCase() : 'New enquiry';
+        const fields = [
+          ['Reference', reference], ['Seller name', row.seller_name], ['Phone / WhatsApp', row.phone],
+          ['Email', row.email], ['Car', [row.make, row.model, row.variant].filter(Boolean).join(' ')],
+          ['Year', row.year], ['Fuel', row.fuel], ['Transmission', row.transmission],
+          ['Mileage', row.km], ['Condition', row.condition], ['District', row.district],
+          ['Area', row.area], ['Expected price (NPR)', row.price], ['Selling timeline', row.timeline],
+          ['Preferred contact time', row.calltime], ['Accident history', row.accident],
+          ['Additional notes', row.notes], ['Photo count', row.photo_paths.length]
+        ].filter(([, value]) => value !== undefined && value !== null && value !== '');
+        const plain = fields.map(([label, value]) => label + ': ' + value).join('\\n');
+        const html = '<h2>New HIMALUX AUTO seller enquiry</h2><table cellpadding="7" cellspacing="0" border="1" style="border-collapse:collapse">' +
+          fields.map(([label, value]) => '<tr><th align="left">' + String(label).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) +
+          '</th><td>' + String(value).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])) + '</td></tr>').join('') +
+          '</table><p>View and manage this enquiry in your HIMALUX AUTO admin dashboard.</p>';
+        await transporter.sendMail({
+          from: '"HIMALUX AUTO" <' + process.env.GMAIL_USER + '>',
+          to: process.env.NOTIFICATION_EMAIL,
+          subject: 'New car selling enquiry: ' + [row.make, row.model].filter(Boolean).join(' ') + ' (' + reference + ')',
+          text: plain,
+          html
+        });
+        notificationSent = true;
+      } catch (mailError) {
+        console.error('Seller enquiry email notification failed:', mailError.message);
+      }
+    }
+    return res.status(201).json({ id: saved && saved.id, reference: saved && saved.id ? 'HIMA-' + String(saved.id).slice(0, 8).toUpperCase() : undefined, notificationSent });
   } catch (error) {
     console.error('Enquiry submission error:', error.message);
     return res.status(400).json({ error: 'The submission could not be processed. Please check the form and try again.' });
