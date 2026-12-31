@@ -1,1 +1,5 @@
-User-agent: *\nAllow: /\nDisallow: /admin.html\nDisallow: /api/\nSitemap: https://himalux-auto.vercel.app/sitemap.xml\n
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /api/
+Sitemap: https://himalux-auto.vercel.app/sitemap.xml
