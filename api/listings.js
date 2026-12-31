@@ -39,9 +39,21 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({listing:d[0]});
     }
     if (req.method === 'DELETE') {
-      const r=await fetch(TABLE+'?id=eq.'+id,{method:'DELETE',headers});
-      if(!r.ok)return res.status(400).json({error:'Could not delete listing.'});
-      return res.status(200).json({success:true});
+      const lookup = await fetch(TABLE + '?id=eq.' + id + '&select=photo_paths', { headers: { apikey: KEY(), Authorization: 'Bearer ' + KEY() } });
+      if (!lookup.ok) return res.status(400).json({ error: 'Could not find listing photos.' });
+      const existing = (await lookup.json())[0];
+      const r = await fetch(TABLE + '?id=eq.' + id, { method: 'DELETE', headers });
+      if (!r.ok) return res.status(400).json({ error: 'Could not delete listing.' });
+      const paths = Array.isArray(existing?.photo_paths) ? existing.photo_paths : [];
+      if (paths.length) {
+        const cleanup = await fetch(BASE() + '/storage/v1/object/car-listings', {
+          method: 'DELETE',
+          headers: { apikey: KEY(), Authorization: 'Bearer ' + KEY(), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prefixes: paths })
+        });
+        if (!cleanup.ok) console.error('Listing deleted but photo cleanup failed:', await cleanup.text());
+      }
+      return res.status(200).json({ success: true });
     }
     return res.status(405).json({error:'Method not allowed.'});
   } catch (e) { return res.status(500).json({ error:'Listing service error.' }); }
