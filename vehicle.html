@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSG4RF174P"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DSG4RF174P');
+</script>
 <title>Vehicle Details | HIMALUX AUTO</title>
 <meta name="description" content="View vehicle photographs, specifications and contact HIMALUX AUTO in Kathmandu, Nepal.">
 <meta name="theme-color" content="#0b0d10">
@@ -18,4 +26,15 @@ function render(){const photos=(current.photos||[]).filter(Boolean),src=photos[p
 function move(d){photo=(photo+d+(current.photos||[]).filter(Boolean).length)%(current.photos||[]).filter(Boolean).length;render()}
 function choose(i){photo=i;render()}
 (async()=>{try{const id=new URLSearchParams(location.search).get("id");if(!id)throw Error("Vehicle not found.");const r=await fetch("/api/listings",{cache:"no-store"});const d=await r.json();if(!r.ok)throw Error(d.error||"Could not load vehicle.");current=(d.listings||[]).find(x=>String(x.id)===String(id));if(!current)throw Error("This vehicle is no longer available.");document.title=current.make+" "+current.model+" | HIMALUX AUTO";render()}catch(e){$("content").textContent=e.message;$("content").className="notice"}})();
-</script></body></html>
+</script>
+<script>
+  // Track only the type of contact action. Never send phone numbers, form values, or message text.
+  document.addEventListener('click', function(event) {
+    const link = event.target.closest('a[href]');
+    if (!link || typeof window.gtag !== 'function') return;
+    const href = link.getAttribute('href') || '';
+    if (href.startsWith('tel:')) window.gtag('event', 'contact_click', {contact_method: 'phone'});
+    else if (href.startsWith('https://wa.me/')) window.gtag('event', 'contact_click', {contact_method: 'whatsapp'});
+  });
+</script>
+</body></html>
