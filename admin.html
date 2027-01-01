@@ -46,7 +46,9 @@ function renderNewPhotoSelection(){
   const name=document.createElement('small');name.textContent=file.name;
   const button=document.createElement('button');button.type='button';button.className='btn secondary';button.textContent='Remove';
   button.onclick=()=>{selectedNewCarPhotos.splice(i,1);syncNewPhotoInput();renderNewPhotoSelection();};
-  card.append(img,name,button);box.appendChild(card);
+  const up=document.createElement('button');up.type='button';up.className='btn secondary';up.textContent='Move up';up.disabled=i===0;up.onclick=()=>{[selectedNewCarPhotos[i-1],selectedNewCarPhotos[i]]=[selectedNewCarPhotos[i],selectedNewCarPhotos[i-1]];syncNewPhotoInput();renderNewPhotoSelection();};
+  const down=document.createElement('button');down.type='button';down.className='btn secondary';down.textContent='Move down';down.disabled=i===selectedNewCarPhotos.length-1;down.onclick=()=>{[selectedNewCarPhotos[i+1],selectedNewCarPhotos[i]]=[selectedNewCarPhotos[i],selectedNewCarPhotos[i+1]];syncNewPhotoInput();renderNewPhotoSelection();};
+  card.append(img,name,up,down,button);box.appendChild(card);
  });
 }
 $('carPhotos').addEventListener('change',()=>{
