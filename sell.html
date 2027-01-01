@@ -50,9 +50,11 @@ $('photos').addEventListener('change',e=>{
   selectedPhotos.forEach(file=>transfer.items.add(file));
   $('photos').files=transfer.files;
   $('photoPreview').innerHTML='';
-  selectedPhotos.forEach(file=>{
-    const url=URL.createObjectURL(file),fig=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption');
-    img.src=url;img.alt=file.name;cap.textContent=file.name;fig.append(img,cap);$('photoPreview').append(fig);
+  selectedPhotos.forEach((file,index)=>{
+    const url=URL.createObjectURL(file),fig=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption'),remove=document.createElement('button');
+    img.src=url;img.alt=file.name;cap.textContent=file.name;remove.type='button';remove.textContent='Remove';remove.style.cssText='width:100%;padding:6px;border:0;background:#f3f3f3;color:#333;font-size:11px;cursor:pointer';
+    remove.onclick=()=>{selectedPhotos.splice(index,1);const dt=new DataTransfer();selectedPhotos.forEach(f=>dt.items.add(f));$('photos').files=dt.files;$('photos').dispatchEvent(new Event('change'))};
+    fig.append(img,cap,remove);$('photoPreview').append(fig);
   });
   if(newlySelected.length+selectedPhotos.length>8||selectedPhotos.length===8){
     // Keep the first eight selected photos; the user can still remove all by clearing the picker.
