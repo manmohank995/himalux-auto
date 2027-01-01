@@ -34,8 +34,23 @@ module.exports = async function handler(req, res) {
     if (req.method === 'PATCH') {
       const b = req.body || {}, allowed = ['make','model','year','fuel','transmission','km','price_npr','description','photo_paths','status'], clean = {};
       for (const k of allowed) if (b[k] !== undefined) clean[k] = b[k];
+      const beforeRes = await fetch(TABLE + '?id=eq.' + id + '&select=photo_paths', { headers: { apikey: KEY(), Authorization: 'Bearer ' + KEY() } });
+      if (!beforeRes.ok) return res.status(400).json({ error: 'Could not load the current listing photos.' });
+      const before = (await beforeRes.json())[0];
       const r = await fetch(TABLE + '?id=eq.' + id, { method:'PATCH', headers, body:JSON.stringify(clean) });
       const d=await r.json(); if(!r.ok)return res.status(400).json({error:d.message||'Could not update listing.'});
+      if (Array.isArray(clean.photo_paths)) {
+        const kept = new Set(clean.photo_paths);
+        const removed = (Array.isArray(before?.photo_paths) ? before.photo_paths : []).filter(p => !kept.has(p) && /^listings\/[A-Za-z0-9._-]+\.(jpg|png|webp)$/i.test(p));
+        if (removed.length) {
+          const cleanup = await fetch(BASE() + '/storage/v1/object/car-listings', {
+            method: 'DELETE',
+            headers: { apikey: KEY(), Authorization: 'Bearer ' + KEY(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prefixes: removed })
+          });
+          if (!cleanup.ok) console.error('Listing updated but removed-photo cleanup failed:', await cleanup.text());
+        }
+      }
       return res.status(200).json({listing:d[0]});
     }
     if (req.method === 'DELETE') {
