@@ -64,6 +64,25 @@ footer{background:#f7f8fa;border-color:#e3e6ea}
 .faq-list details p{color:#68717d}
 
 
+
+/* Creta + Brezza inspired SUV spotlight */
+.suv-showcase{padding:58px 0 62px;background:#fff;border-bottom:1px solid #e8ebef}
+.suv-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:22px}
+.suv-intro h2{font-size:clamp(27px,3.7vw,39px);line-height:1.08;letter-spacing:-1px;margin:8px 0;color:#202124}
+.suv-intro p{color:#68717d;max-width:650px;margin:0}
+.suv-pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.suv-tile{position:relative;min-height:265px;overflow:hidden;border-radius:17px;background-color:#202a34;background-position:center;background-size:cover;isolation:isolate}
+.creta-tile{background-image:url('https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1200&q=85')}
+.brezza-tile{background-image:url('https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=1200&q=85')}
+.suv-shade{position:absolute;inset:0;background:linear-gradient(90deg,#101820ed 0%,#101820a8 48%,#10182010 100%);z-index:-1}
+.suv-content{padding:30px;color:#fff;max-width:390px}
+.suv-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:#e2bd73}
+.suv-content h3{font-size:clamp(34px,5vw,52px);letter-spacing:2px;margin:9px 0 2px;line-height:1}
+.suv-content p{color:#e4e8ec;font-size:14px;margin:10px 0 20px}
+.suv-content a{display:inline-block;color:#f0ca7d;font-size:12px;font-weight:900;border-bottom:1px solid #f0ca7d;padding-bottom:4px}
+.suv-note{font-size:11px;color:#7b8490;margin:12px 2px 0}
+@media(max-width:650px){.suv-showcase{padding:42px 0}.suv-intro{align-items:flex-start;flex-direction:column}.suv-pair{grid-template-columns:1fr}.suv-tile{min-height:220px}.suv-content{padding:24px}}
+
 /* Final white-and-gold visual polish */
 .brand{color:#202124}
 .brand small{color:#68717d}
@@ -96,6 +115,16 @@ footer{background:#f7f8fa}
 </div></header>
 <main>
 <section class="hero" id="home"><div class="wrap"><div class="heroCopy"><div class="eyebrow">Kathmandu • Complete automotive care</div><h1>Your Car.<br><span>Our Responsibility.</span></h1><p>Sell your car with less hassle. Find your next drive. Get dependable reconditioning and automotive care, all in one place.</p><div class="row"><a class="btn gold" href="./sell.html">Get a Selling Enquiry ↗</a><a class="btn outline" href="#inventory">Explore Cars</a></div><div class="trust"><span>Simple seller enquiry</span><span>Clear next steps</span><span>Local support</span></div></div></div></section>
+<section class="suv-showcase" aria-label="SUV inspiration">
+<div class="wrap">
+  <div class="suv-intro"><div><div class="eyebrow">SUV spotlight</div><h2>Big on comfort. Ready for every road.</h2><p>Inspired by the confident presence of the Hyundai Creta and the smart, city-ready style of the Maruti Suzuki Brezza.</p></div><a class="btn outline" href="#inventory">Explore available cars ↓</a></div>
+  <div class="suv-pair">
+    <article class="suv-tile creta-tile"><div class="suv-shade"></div><div class="suv-content"><span class="suv-kicker">PREMIUM SUV INSPIRATION</span><h3>CRETA</h3><p>Bold stance. Refined comfort. A confident drive.</p><a href="#inventory">Explore inventory ↗</a></div></article>
+    <article class="suv-tile brezza-tile"><div class="suv-shade"></div><div class="suv-content"><span class="suv-kicker">URBAN SUV INSPIRATION</span><h3>BREZZA</h3><p>Smart proportions. Everyday versatility. City-ready energy.</p><a href="#inventory">Explore inventory ↗</a></div></article>
+  </div>
+  <p class="suv-note">Creta and Brezza are featured as design inspiration, not as a statement of current stock. Check the live inventory below for available vehicles.</p>
+</div>
+</section>
 <section class="section dark" id="inventory"><div class="wrap"><div class="head"><div class="eyebrow">Find your next drive</div><h2>Featured cars</h2><p class="muted">Live vehicles currently available from HIMALUX AUTO.</p></div>
 <div class="filters"><input id="q" placeholder="Search make or model"><select id="fuel"><option value="">All fuel types</option><option>Petrol</option><option>Diesel</option><option>Electric</option><option>Hybrid</option></select><select id="budget" aria-label="Maximum budget"><option value="">Any budget</option><option value="3000000">Below Rs. 30 lakh</option><option value="5000000">Below Rs. 50 lakh</option><option value="10000000">Below Rs. 1 crore</option></select><select id="sort" aria-label="Sort cars"><option value="newest">Newest arrivals</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="year-new">Year: newest first</option><option value="year-old">Year: oldest first</option></select></div><div class="cars" id="cars"></div></div></section>
 <section class="section" id="services"><div class="wrap"><div class="head"><div class="eyebrow">One destination. Complete care.</div><h2>Everything your car needs.</h2><p class="muted">A single place for buying, selling, reconditioning and caring for your vehicle.</p></div><div class="cards">
