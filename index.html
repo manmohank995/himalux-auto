@@ -2,6 +2,14 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DSG4RF174P"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DSG4RF174P');
+</script>
 <title>HIMALUX AUTO | Buy Better. Sell Easier.</title>
 <meta name="description" content="Explore cars and submit a car-selling enquiry with HIMALUX AUTO in Kathmandu, Nepal. Buy, sell and care for your vehicle.">
 <link rel="canonical" href="https://himalux-auto.vercel.app/">
@@ -81,4 +89,15 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCarDetails();})
 function carEnquiry(id){let c=cars.find(x=>String(x.id)===String(id));if(c)window.open("https://wa.me/9779743977105?text="+encodeURIComponent("Hello HIMALUX AUTO, I am interested in the "+c.make+" "+c.model+". Please share more details."),"_blank","noopener")}
 ["q","fuel","budget","sort"].forEach(id=>el(id).addEventListener(id==="q"?"input":"change",renderCars));
 el("menu").onclick=()=>el("links").classList.toggle("open");document.querySelectorAll("#links a").forEach(a=>a.onclick=()=>el("links").classList.remove("open"));el("year").textContent=new Date().getFullYear();renderCars();loadPublicListings();
-</script></body></html>
+</script>
+<script>
+  // Track only the type of contact action. Never send phone numbers, form values, or message text.
+  document.addEventListener('click', function(event) {
+    const link = event.target.closest('a[href]');
+    if (!link || typeof window.gtag !== 'function') return;
+    const href = link.getAttribute('href') || '';
+    if (href.startsWith('tel:')) window.gtag('event', 'contact_click', {contact_method: 'phone'});
+    else if (href.startsWith('https://wa.me/')) window.gtag('event', 'contact_click', {contact_method: 'whatsapp'});
+  });
+</script>
+</body></html>
