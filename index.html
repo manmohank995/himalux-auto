@@ -68,7 +68,7 @@ function moveDetailPhoto(d){const n=(detailCar?.photos||[]).filter(Boolean).leng
 function selectDetailPhoto(i){detailPhotoIndex=i;renderDetailPhoto();}
 function closeCarDetails(){el("carDetailModal").classList.remove("open");document.body.style.overflow="";}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeCarDetails();});
-function carEnquiry(id){let c=cars.find(x=>x.id===id);if(c)notify("Please contact HIMALUX AUTO and mention "+c.make+" "+c.model+".")}
+function carEnquiry(id){let c=cars.find(x=>String(x.id)===String(id));if(c)window.open("https://wa.me/9779743977105?text="+encodeURIComponent("Hello HIMALUX AUTO, I am interested in the "+c.make+" "+c.model+". Please share more details."),"_blank","noopener")}
 ["q","fuel","budget","sort"].forEach(id=>el(id).addEventListener(id==="q"?"input":"change",renderCars));
 el("menu").onclick=()=>el("links").classList.toggle("open");document.querySelectorAll("#links a").forEach(a=>a.onclick=()=>el("links").classList.remove("open"));el("year").textContent=new Date().getFullYear();renderCars();loadPublicListings();
 </script></body></html>
